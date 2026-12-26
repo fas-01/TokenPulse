@@ -1,0 +1,11 @@
+# Runtime database, cache, logs, PIDs, and auth state
+data/*
+!data/.gitkeep
+
+# Compiled native binaries
+bin/
+menubar/TokenPulseMenuBar
+
+# OS / Node artifacts
+.DS_Store
+node_modules/

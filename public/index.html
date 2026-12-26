@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+  <title>TokenPulse</title>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>TokenPulse</span>
+        </div>
+        <nav class="nav" id="desktopNav">
+          <button class="active" data-view="token" data-i18n="nav_token">Token</button>
+          <button data-view="cost" data-i18n="nav_cost">Cost</button>
+          <button data-view="limit" data-i18n="nav_limit">Limit</button>
+          <button data-view="analytics" data-i18n="nav_analytics">Analytics</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button id="btnTheme">Light</button>
+        <button id="btnSettings" data-i18n="btn_setting">Setting</button>
+        <button id="btnScan" class="solid" data-i18n="btn_scan">Scan</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter Bar (shown on Token / Cost / Analytics) -->
+    <div class="controls-bar" id="filterStrip">
+      <div class="controls-group">
+        <div class="seg" id="rangeSeg">
+          <button data-range="24h">24H</button>
+          <button data-range="7d" class="active">7D</button>
+          <button data-range="30d">30D</button>
+          <button data-range="90d">90D</button>
+          <button data-range="1y">1Y</button>
+          <button data-range="all">ALL</button>
+          <button data-range="custom" data-i18n="range_custom">Custom</button>
+        </div>
+        <div class="custom-dates" id="customDates">
+          <input type="date" id="dateSince" />
+          <span style="color:var(--text-3)">-</span>
+          <input type="date" id="dateUntil" />
+          <button id="btnApplyDates" class="solid" data-i18n="btn_apply">Apply</button>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div class="seg" id="granSeg">
+          <button data-gran="hour" data-i18n="gran_hour">Hour</button>
+          <button data-gran="day" class="active" data-i18n="gran_day">Day</button>
+          <button data-gran="week" data-i18n="gran_week">Week</button>
+          <button data-gran="month" data-i18n="gran_month">Month</button>
+        </div>
+        <select id="selProvider"><option value="all">All tools</option></select>
+        <select id="selModel"><option value="all">All models</option></select>
+      </div>
+    </div>
+
+    <!-- 1. TOKEN VIEW -->
+    <section class="view active" id="view-token">
+      <div class="metrics-strip" id="tokenKpiGrid"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <span class="section-title" data-i18n="sec_token_over_time">Tokens Over Time</span>
+            <span class="section-meta" id="archiveSpanToken" style="margin-left:12px;"></span>
+          </div>
+          <div class="seg" data-chart-style="token">
+            <button data-style="overlay" class="active" data-i18n="chart_overlay">Overlay</button>
+            <button data-style="stack" data-i18n="chart_stack">Stacked</button>
+            <button data-style="bar" data-i18n="chart_bars">Bars</button>
+          </div>
+        </div>
+        <svg id="tokenChart" class="chart-svg"></svg>
+        <div class="legend" id="tokenLegend"></div>
+      </div>
+
+      <div class="section" id="tokensByTypeSection"></div>
+
+      <div class="split-2">
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_by_tool">By Tool</span></div>
+          <div class="bar-list" id="tokenProviderList"></div>
+        </div>
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_top_models">Top Models</span></div>
+          <div class="bar-list" id="tokenModelList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COST VIEW -->
+    <section class="view" id="view-cost">
+      <div class="metrics-strip" id="costKpiGrid"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <span class="section-title" data-i18n="sec_cost_over_time">Cost Over Time</span>
+            <span class="section-meta" id="pacingInline" style="margin-left:12px;"></span>
+          </div>
+          <div class="seg" data-chart-style="cost">
+            <button data-style="overlay" class="active" data-i18n="chart_overlay">Overlay</button>
+            <button data-style="stack" data-i18n="chart_stack">Stacked</button>
+            <button data-style="bar" data-i18n="chart_bars">Bars</button>
+          </div>
+        </div>
+        <svg id="costChart" class="chart-svg"></svg>
+        <div class="legend" id="costLegend"></div>
+      </div>
+
+      <div class="split-2" style="border-bottom:1px solid var(--line);">
+        <div class="split-col" id="costByTypeCol"></div>
+        <div class="split-col" id="costBySpeedCol"></div>
+      </div>
+
+      <div class="split-2">
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_by_tool">By Tool</span></div>
+          <div class="bar-list" id="costProviderList"></div>
+        </div>
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_top_models">Top Models</span></div>
+          <div class="bar-list" id="costModelList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LIMIT VIEW (T3-Style Remaining Quota Bars) -->
+    <section class="view" id="view-limit">
+      <div id="limitGroupsContainer"></div>
+    </section>
+
+    <!-- 4. ANALYTICS VIEW (Includes Insights) -->
+    <section class="view" id="view-analytics">
+      <div class="metrics-strip" id="insightsKpiGrid"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title" data-i18n="sec_token_comp">Token Composition</span>
+          <span class="section-meta" id="compSummary"></span>
+        </div>
+        <div class="comp-bar" id="compBar"></div>
+        <div class="legend" id="compLegend"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title" data-i18n="sec_day_hour">Day × Hour Activity</span>
+          <span class="section-meta">7 × 24</span>
+        </div>
+        <div class="scroll-x"><svg id="hourlyMatrixSvg"></svg></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-title" data-i18n="sec_calendar">Activity Calendar (365D)</span>
+          <span class="section-meta" id="heatmapSummary"></span>
+        </div>
+        <div class="scroll-x"><svg id="heatmapSvg"></svg></div>
+      </div>
+
+      <div class="split-2" style="border-bottom:1px solid var(--line);">
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_top_days">Top Burn Days (30D)</span></div>
+          <div class="bar-list" id="topDaysList"></div>
+        </div>
+        <div class="split-col">
+          <div class="section-head"><span class="section-title" data-i18n="sec_cache_check">Cache Efficiency Check</span></div>
+          <div class="bar-list" id="lowCacheList"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><span class="section-title" data-i18n="sec_all_models">All Models</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_model">Model</th>
+                <th data-i18n="th_tool">Tool</th>
+                <th class="num">Req</th>
+                <th class="num">Fresh In</th>
+                <th class="num">Cache Read</th>
+                <th class="num">Output</th>
+                <th class="num">Cache %</th>
+                <th class="num" data-i18n="th_cost">Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody id="modelTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="active" data-view="token" data-i18n="nav_token">Token</button>
+    <button data-view="cost" data-i18n="nav_cost">Cost</button>
+    <button data-view="limit" data-i18n="nav_limit">Limit</button>
+    <button data-view="analytics" data-i18n="nav_analytics">Analytics</button>
+  </nav>
+
+  <!-- UNIFIED SETTING MODAL (Language, Accent Color, Currency, Limits, CSV, Tailscale & Sources) -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 data-i18n="set_title">Settings</h3>
+        <button type="button" id="btnCloseSettings" data-i18n="btn_close">Close</button>
+      </div>
+
+      <div class="set-section" style="padding-top:0;">
+        <div class="set-section-title" data-i18n="set_sec_general">Appearance, Language &amp; Currency</div>
+        <div class="set-grid">
+          <div class="field">
+            <label data-i18n="set_lang">Language / 言語</label>
+            <div class="seg" id="segLang">
+              <button type="button" data-lang="ja" class="active">日本語</button>
+              <button type="button" data-lang="en">English</button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="set_accent">Primary Color</label>
+            <div class="color-swatches" id="accentSwatches"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="set_currency">Currency</label>
+            <div class="seg" id="segCurrency">
+              <button type="button" data-cur="USD" class="active">USD ($)</button>
+              <button type="button" data-cur="JPY">JPY (¥)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="set_rate">USD to JPY Rate</label>
+            <input type="number" id="setRate" step="0.5" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <label style="margin:0;" data-i18n="set_chart_palette">Chart Priority Colors (Left = Highest Priority)</label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="btnAddPaletteColor" style="padding:3px 8px;font-size:11.5px;" data-i18n="btn_add_color">+ Add Color</button>
+              <button type="button" id="btnResetPalette" style="padding:3px 8px;font-size:11.5px;" data-i18n="btn_reset_palette">Reset</button>
+            </div>
+          </div>
+          <div class="palette-editor" id="paletteEditor"></div>
+          <input type="color" id="hiddenNewColorPicker" value="#38bdf8" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" />
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-title" data-i18n="set_sec_limits">Limits &amp; Auto-Scan</div>
+        <div class="set-grid">
+          <div class="field"><label data-i18n="set_daily_cost">Daily Cost Limit (USD)</label><input type="number" id="setDailyCost" step="1" /></div>
+          <div class="field"><label data-i18n="set_weekly_cost">Weekly Cost Limit (USD)</label><input type="number" id="setWeeklyCost" step="5" /></div>
+          <div class="field"><label data-i18n="set_monthly_cost">Monthly Cost Limit (USD)</label><input type="number" id="setMonthlyCost" step="10" /></div>
+          <div class="field"><label data-i18n="set_5h_tok">5h Session Token Limit (M)</label><input type="number" id="setWin5hM" step="5" /></div>
+          <div class="field"><label data-i18n="set_7d_tok">7d Weekly Token Limit (M)</label><input type="number" id="setWin7dM" step="10" /></div>
+          <div class="field"><label data-i18n="set_scan_sec">Auto-Scan Interval (sec, 0=off)</label><input type="number" id="setScanSec" step="30" /></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap;">
+          <button id="btnExportCsv" data-i18n="btn_export_csv">Export Daily CSV</button>
+          <button class="solid" id="btnSaveSettings" data-i18n="btn_save">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-title" data-i18n="set_sec_remote">Remote &amp; Mobile Access (Tailscale / LAN)</div>
+        <div id="settingsMobileUrls"></div>
+      </div>
+
+      <div class="set-section" style="padding-bottom:0;">
+        <div class="set-section-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <span data-i18n="set_sec_sources">Local Data Sources</span>
+            <span id="ratesMeta" style="font-weight:400;font-family:var(--mono);margin-left:10px;color:var(--text-3);text-transform:none;"></span>
+          </div>
+          <div class="seg" id="segSourceFilter">
+            <button type="button" data-sf="all" class="active">All</button>
+            <button type="button" data-sf="active">Active</button>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Source</th>
+                <th class="num">Events</th>
+                <th>Path</th>
+              </tr>
+            </thead>
+            <tbody id="sourcesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH TOKEN MODAL (shown on HTTP 401 when AI_USAGE_TOKEN is set) -->
+  <div class="modal-backdrop" id="modalAuth">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 data-i18n="auth_token_title">Authentication Required</h3>
+        <button type="button" id="btnCancelAuth" data-i18n="btn_close">Close</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-2);margin-bottom:14px;" data-i18n="auth_token_desc">Enter your AI_USAGE_TOKEN to access TokenPulse.</p>
+      <div class="field" style="margin-bottom:16px;">
+        <input type="password" id="inpApiToken" autocomplete="off" placeholder="AI_USAGE_TOKEN" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="btnSubmitApiToken" class="solid" data-i18n="auth_token_submit">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

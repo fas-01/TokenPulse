@@ -1,0 +1,19 @@
+{
+  "name": "tokenpulse",
+  "version": "1.1.0",
+  "license": "MIT",
+  "description": "Ultra-low-memory local-first AI token & cost dashboard (Pure C HTTP/SQLite server + Objective-C menu bar + incremental scanner)",
+  "type": "module",
+  "scripts": {
+    "build": "npm run server:build && npm run menubar:build",
+    "server:build": "mkdir -p bin && cc -Os -Wl,-dead_strip -Wall -Wextra native/tokenpulse_daemon.c -o bin/tokenpulse-server && cc -Os -Wl,-dead_strip -Wall -Wextra native/tokenpulse_server.c -lsqlite3 -o bin/tokenpulse-worker",
+    "menubar:build": "cc -Os -Wl,-dead_strip -fobjc-arc -framework AppKit menubar/TokenPulseMenuBar.m -o menubar/TokenPulseMenuBar",
+    "start": "./bin/tokenpulse-server",
+    "start:node": "node src/server.js",
+    "scan": "node src/scanner.js",
+    "menubar": "./menubar/TokenPulseMenuBar"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
