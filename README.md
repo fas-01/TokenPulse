@@ -73,6 +73,9 @@ cd TokenPulse
 ```
 
 ### 2. 起動（初回は自動でネイティブバイナリをビルドします）
+macOS では **`TokenPulse.command`** をダブルクリックするだけで起動＋ブラウザ表示できます（停止は **`StopTokenPulse.command`** をダブルクリック）。
+
+ターミナルから起動する場合：
 ```bash
 ./start.sh
 ```
